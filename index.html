@@ -15,7 +15,7 @@
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
     .brand{display:flex;align-items:center;gap:11px}.mark{width:38px;height:38px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-weight:900;font-size:19px}
     h1{font-size:19px;margin:0;letter-spacing:-.4px}.sub{color:var(--muted);font-size:12px;margin-top:2px}
-    .header-actions{display:flex;gap:8px;align-items:center}.year-select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:9px}
+    .header-actions{display:flex;gap:8px;align-items:center}.year-select{width:104px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:9px;font-variant-numeric:tabular-nums}
     .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px;font-weight:600}
     .btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.small{padding:6px 9px;font-size:12px}.btn.danger{color:#ff8c8c}
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}.stat,.panel,.goal{background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -30,15 +30,49 @@
     .empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
     .side-section+.side-section{border-top:1px solid var(--line);margin-top:17px;padding-top:17px}.side-section p{font-size:12px;color:var(--muted);margin:6px 0 12px}
     .quick-list{display:grid;gap:8px}.quick-item{font-size:13px;display:flex;justify-content:space-between;gap:8px}.quick-item span:last-child{color:var(--muted)}
-    dialog{width:min(560px,calc(100% - 26px));border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 20px 80px #0009}
+    dialog{width:min(560px,calc(100% - 26px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 20px 80px #0009}
     dialog::backdrop{background:#0009}.modal{padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}
     .field input,.field select,.field textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none}
     .field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#272d38;border:1px solid var(--line);padding:10px 14px;border-radius:9px;font-size:13px;display:none;z-index:5}
     .install-hint{font-size:12px;color:var(--muted);margin-top:12px}.hidden{display:none!important}
-    @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side-section+.side-section{border:0;margin:0;padding:0}}
-    @media(max-width:460px){.shell{padding:16px 12px 40px}.header-actions{gap:5px}.header-actions .btn{padding:8px}.sub{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.goal-top{display:block}.goal-top>div:last-child{margin-top:8px}}
+    @media(max-width:760px){
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .layout{grid-template-columns:1fr}
+      .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .side-section+.side-section{border:0;margin:0;padding:0}
+      .shell{padding-bottom:36px}
+    }
+    @media(max-width:520px){
+      .shell{padding:14px 12px 32px}
+      header{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:18px}
+      .brand{gap:9px}.mark{width:34px;height:34px}
+      .header-actions{display:grid;grid-template-columns:100px 1fr 1fr;width:100%;gap:7px}
+      .year-select,.header-actions .btn{width:100%;min-height:42px;padding:8px 9px}
+      .stats{gap:8px;margin-bottom:13px}
+      .stat{padding:12px}.stat .value{font-size:23px}.stat .label{font-size:11px}
+      .panel{padding:13px;border-radius:12px}
+      .panel-head{align-items:flex-start}
+      .filters{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+      .filters select{width:100%;min-width:0;min-height:40px}
+      .goal{padding:12px}
+      .goal-top{display:flex;flex-direction:column;gap:9px}
+      .goal-top>div:last-child{margin:0}
+      .goal-actions{display:flex}
+      .goal-actions button{flex:1;min-height:36px}
+      .goal-foot{align-items:center}
+      .goal-foot input[type=range]{width:48%!important;min-width:110px}
+      .side{grid-template-columns:1fr;gap:10px}
+      .side-section+.side-section{border-top:1px solid var(--line);padding-top:13px}
+      .quick-item{font-size:12px}
+      .form-grid{grid-template-columns:1fr;gap:10px}
+      .field.full{grid-column:auto}
+      .modal{padding:16px}
+      .modal-actions{position:sticky;bottom:-16px;background:var(--panel);padding:12px 0 2px}
+      .modal-actions .btn{flex:1;min-height:42px}
+      .toast{width:calc(100% - 28px);text-align:center;bottom:12px}
+    }
   </style>
 </head>
 <body>
@@ -46,7 +80,7 @@
   <header>
     <div class="brand"><div class="mark">Y</div><div><h1>Yearmark</h1><div class="sub">Annual goals, without the noise.</div></div></div>
     <div class="header-actions">
-      <select id="yearSelect" class="year-select" aria-label="Select year"></select>
+      <input id="yearSelect" class="year-select" type="number" inputmode="numeric" min="1900" max="9999" step="1" aria-label="Select year" title="Enter a year">
       <button class="btn" id="exportBtn" title="Export backup">Export</button>
       <button class="btn primary" id="addBtn">+ Goal</button>
     </div>
@@ -127,8 +161,6 @@
   function notify(message){ $('toast').textContent=message; $('toast').style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').style.display='none',2400); }
 
   function initYears(){
-    const years = new Set([currentYear-1,currentYear,currentYear+1,...Object.keys(data).map(Number)]);
-    $('yearSelect').innerHTML=[...years].sort((a,b)=>a-b).map(y=>`<option value="${y}">${y}</option>`).join('');
     $('yearSelect').value=activeYear;
   }
   function render(){
@@ -177,7 +209,17 @@
     if(e.target.matches('[data-progress]')){const g=goals().find(x=>x.id===e.target.dataset.progress);if(g){g.progress=Number(e.target.value);save();render();}}
   });
   $('addBtn').onclick=()=>openGoal(); $('closeModal').onclick=$('cancelModal').onclick=()=>$('goalDialog').close();
-  $('yearSelect').onchange=e=>{activeYear=Number(e.target.value);render();};
+  $('yearSelect').addEventListener('change',e=>{
+    const chosen=Number(e.target.value);
+    if(Number.isInteger(chosen)&&chosen>=1900&&chosen<=9999){activeYear=chosen;render();}
+    else {e.target.value=activeYear;notify('Enter a year between 1900 and 9999.');}
+  });
+  $('yearSelect').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();}});
+  $('yearSelect').addEventListener('blur',e=>{
+    const chosen=Number(e.target.value);
+    if(Number.isInteger(chosen)&&chosen>=1900&&chosen<=9999&&chosen!==activeYear){activeYear=chosen;render();}
+    else if(!Number.isInteger(chosen)||chosen<1900||chosen>9999)e.target.value=activeYear;
+  });
   $('categoryFilter').onchange=$('statusFilter').onchange=render;
   $('exportBtn').onclick=()=>{
     const blob=new Blob([JSON.stringify({app:'Yearmark',version:1,exportedAt:new Date().toISOString(),years:data},null,2)],{type:'application/json'});
