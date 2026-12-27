@@ -1,0 +1,13 @@
+{
+  "name": "Yearmark — Annual Goals",
+  "short_name": "Yearmark",
+  "description": "A lightweight offline-first annual goals tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1014",
+  "theme_color": "#111318",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

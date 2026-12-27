@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="A lightweight offline-first annual goals tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Yearmark — Annual Goals</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0e1014;--panel:#171a21;--panel2:#1d212a;--line:#2b303b;--text:#f3f4f6;--muted:#9ba3b4;--accent:#ef4444;--green:#38b879;--amber:#e7ad4b}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer} .shell{max-width:1080px;margin:auto;padding:22px 18px 60px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
+    .brand{display:flex;align-items:center;gap:11px}.mark{width:38px;height:38px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-weight:900;font-size:19px}
+    h1{font-size:19px;margin:0;letter-spacing:-.4px}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+    .header-actions{display:flex;gap:8px;align-items:center}.year-select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:9px}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px;font-weight:600}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.small{padding:6px 9px;font-size:12px}.btn.danger{color:#ff8c8c}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}.stat,.panel,.goal{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+    .stat{padding:16px}.stat .value{font-size:26px;font-weight:750;letter-spacing:-1px}.stat .label{font-size:12px;color:var(--muted);margin-top:3px}
+    .layout{display:grid;grid-template-columns:1fr 310px;gap:16px;align-items:start}.panel{padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+    h2{font-size:15px;margin:0}.muted{color:var(--muted)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+    .filters select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 9px;border-radius:8px;font-size:13px}
+    .goal-list{display:grid;gap:10px}.goal{padding:14px}.goal-top{display:flex;justify-content:space-between;gap:12px}.goal-title{font-weight:700}.goal-meta{font-size:12px;color:var(--muted);margin-top:4px}
+    .tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#292e39;color:#c5cad5;font-size:11px;margin-right:5px}
+    .progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:12px 0 6px}.bar{height:7px;background:#303541;border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:10px}
+    .goal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.goal-actions{display:flex;gap:6px}.goal-actions button{font-size:12px}
+    .empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+    .side-section+.side-section{border-top:1px solid var(--line);margin-top:17px;padding-top:17px}.side-section p{font-size:12px;color:var(--muted);margin:6px 0 12px}
+    .quick-list{display:grid;gap:8px}.quick-item{font-size:13px;display:flex;justify-content:space-between;gap:8px}.quick-item span:last-child{color:var(--muted)}
+    dialog{width:min(560px,calc(100% - 26px));border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 20px 80px #0009}
+    dialog::backdrop{background:#0009}.modal{padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}
+    .field input,.field select,.field textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none}
+    .field textarea{min-height:75px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#272d38;border:1px solid var(--line);padding:10px 14px;border-radius:9px;font-size:13px;display:none;z-index:5}
+    .install-hint{font-size:12px;color:var(--muted);margin-top:12px}.hidden{display:none!important}
+    @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side-section+.side-section{border:0;margin:0;padding:0}}
+    @media(max-width:460px){.shell{padding:16px 12px 40px}.header-actions{gap:5px}.header-actions .btn{padding:8px}.sub{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.goal-top{display:block}.goal-top>div:last-child{margin-top:8px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="mark">Y</div><div><h1>Yearmark</h1><div class="sub">Annual goals, without the noise.</div></div></div>
+    <div class="header-actions">
+      <select id="yearSelect" class="year-select" aria-label="Select year"></select>
+      <button class="btn" id="exportBtn" title="Export backup">Export</button>
+      <button class="btn primary" id="addBtn">+ Goal</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="value" id="totalStat">0</div><div class="label">Total goals</div></div>
+    <div class="stat"><div class="value" id="completedStat">0</div><div class="label">Completed</div></div>
+    <div class="stat"><div class="value" id="progressStat">0%</div><div class="label">Overall progress</div></div>
+    <div class="stat"><div class="value" id="overdueStat">0</div><div class="label">Overdue</div></div>
+  </section>
+
+  <div class="layout">
+    <main class="panel">
+      <div class="panel-head"><h2 id="goalHeading">Goals</h2><span class="muted" id="goalCount"></span></div>
+      <div class="filters">
+        <select id="categoryFilter"><option value="">All categories</option><option>Business</option><option>Career</option><option>Finance</option><option>Education</option><option>Health</option><option>Personal</option><option>Other</option></select>
+        <select id="statusFilter"><option value="">All statuses</option><option value="active">In progress</option><option value="completed">Completed</option><option value="overdue">Overdue</option></select>
+      </div>
+      <div id="goalList" class="goal-list"></div>
+    </main>
+
+    <aside class="side">
+      <section class="panel side-section">
+        <h2>Year overview</h2>
+        <p>Progress is calculated from the average of your goal completion percentages.</p>
+        <div class="bar"><div class="fill" id="overallBar" style="width:0%"></div></div>
+        <div class="progress-row"><span>Year progress</span><strong id="overallLabel">0%</strong></div>
+        <div class="install-hint" id="installHint">Your goals are saved on this device and remain available offline after the app is installed and opened once online.</div>
+      </section>
+      <section class="panel side-section">
+        <h2>Upcoming deadlines</h2>
+        <p>Next deadlines for this year.</p>
+        <div id="upcomingList" class="quick-list"><span class="muted">No deadlines yet.</span></div>
+      </section>
+      <section class="panel side-section">
+        <h2>Data & backup</h2>
+        <p>Data stays in this browser. Export regularly to keep a backup or move to another device.</p>
+        <button class="btn small" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+        <button class="btn small danger" id="clearYearBtn">Clear this year</button>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<dialog id="goalDialog">
+  <form id="goalForm" class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Add goal</h2><button type="button" class="btn small" id="closeModal">Close</button></div>
+    <input type="hidden" id="goalId">
+    <div class="form-grid">
+      <div class="field full"><label for="goalName">Goal</label><input id="goalName" maxlength="100" required placeholder="e.g. Reach ₦100M in annual revenue"></div>
+      <div class="field"><label for="goalCategory">Category</label><select id="goalCategory"><option>Business</option><option>Career</option><option>Finance</option><option>Education</option><option>Health</option><option>Personal</option><option>Other</option></select></div>
+      <div class="field"><label for="goalTarget">Target / measure</label><input id="goalTarget" maxlength="80" placeholder="e.g. ₦100,000,000 revenue"></div>
+      <div class="field"><label for="goalDeadline">Deadline</label><input id="goalDeadline" type="date"></div>
+      <div class="field"><label for="goalProgress">Progress (%)</label><input id="goalProgress" type="number" min="0" max="100" value="0"></div>
+      <div class="field full"><label for="goalNotes">Notes</label><textarea id="goalNotes" maxlength="1000" placeholder="Optional context or next action"></textarea></div>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save goal</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'yearmark-data-v1';
+  const currentYear = new Date().getFullYear();
+  let data = loadData();
+  let activeYear = currentYear;
+  let toastTimer;
+
+  function loadData(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+  function goals(){ return data[activeYear] || []; }
+  function isOverdue(g){ return g.deadline && g.deadline < new Date().toISOString().slice(0,10) && g.progress < 100; }
+  function escapeHtml(s=''){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function notify(message){ $('toast').textContent=message; $('toast').style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').style.display='none',2400); }
+
+  function initYears(){
+    const years = new Set([currentYear-1,currentYear,currentYear+1,...Object.keys(data).map(Number)]);
+    $('yearSelect').innerHTML=[...years].sort((a,b)=>a-b).map(y=>`<option value="${y}">${y}</option>`).join('');
+    $('yearSelect').value=activeYear;
+  }
+  function render(){
+    const all=goals(), cat=$('categoryFilter').value, status=$('statusFilter').value;
+    const filtered=all.filter(g=>(!cat||g.category===cat)&&(!status||(status==='completed'?g.progress===100:status==='overdue'?isOverdue(g):g.progress<100&&!isOverdue(g))));
+    const completed=all.filter(g=>g.progress===100).length;
+    const avg=all.length?Math.round(all.reduce((n,g)=>n+Number(g.progress||0),0)/all.length):0;
+    const overdue=all.filter(isOverdue).length;
+    $('totalStat').textContent=all.length; $('completedStat').textContent=completed; $('progressStat').textContent=avg+'%'; $('overdueStat').textContent=overdue;
+    $('goalHeading').textContent=`${activeYear} goals`; $('goalCount').textContent=`${filtered.length} shown`;
+    $('overallBar').style.width=avg+'%'; $('overallLabel').textContent=avg+'%';
+    if(!filtered.length){$('goalList').innerHTML=`<div class="empty">${all.length?'No goals match these filters.':'No goals for '+activeYear+' yet.'}<br><span class="muted">Add a goal to start tracking.</span></div>`;}
+    else {$('goalList').innerHTML=filtered.sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')).map(g=>`
+      <article class="goal">
+        <div class="goal-top"><div><div class="goal-title">${escapeHtml(g.name)}</div><div class="goal-meta"><span class="tag">${escapeHtml(g.category)}</span>${g.target?escapeHtml(g.target)+' · ':''}${g.deadline?'Due '+new Date(g.deadline+'T00:00:00').toLocaleDateString():'No deadline'} ${isOverdue(g)?' · <span style="color:var(--amber)">Overdue</span>':''}</div></div>
+        <div class="goal-actions"><button class="btn small" data-edit="${g.id}">Edit</button><button class="btn small danger" data-delete="${g.id}">Delete</button></div></div>
+        <div class="progress-row"><span>Progress</span><strong>${g.progress}%</strong></div><div class="bar"><div class="fill" style="width:${g.progress}%"></div></div>
+        ${g.notes?`<div class="goal-meta" style="margin-top:9px">${escapeHtml(g.notes)}</div>`:''}
+        <div class="goal-foot"><span class="muted" style="font-size:11px">${g.progress===100?'Completed': 'Update progress'}</span><input aria-label="Progress for ${escapeHtml(g.name)}" type="range" min="0" max="100" step="5" value="${g.progress}" data-progress="${g.id}" style="width:150px;accent-color:var(--green)"></div>
+      </article>`).join('');}
+    const upcoming=all.filter(g=>g.deadline&&g.progress<100).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,5);
+    $('upcomingList').innerHTML=upcoming.length?upcoming.map(g=>`<div class="quick-item"><span>${escapeHtml(g.name)}</span><span>${new Date(g.deadline+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join(''):'<span class="muted">No deadlines yet.</span>';
+  }
+
+  function openGoal(g){
+    $('goalForm').reset(); $('goalId').value=g?.id||''; $('modalTitle').textContent=g?'Edit goal':'Add goal';
+    $('goalName').value=g?.name||''; $('goalCategory').value=g?.category||'Business'; $('goalTarget').value=g?.target||'';
+    $('goalDeadline').value=g?.deadline||''; $('goalProgress').value=g?.progress??0; $('goalNotes').value=g?.notes||'';
+    $('goalDialog').showModal(); $('goalName').focus();
+  }
+  $('goalForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const id=$('goalId').value||crypto.randomUUID();
+    const goal={id,name:$('goalName').value.trim(),category:$('goalCategory').value,target:$('goalTarget').value.trim(),deadline:$('goalDeadline').value,progress:Math.max(0,Math.min(100,Number($('goalProgress').value)||0)),notes:$('goalNotes').value.trim()};
+    if(!goal.name)return;
+    const list=goals(), index=list.findIndex(g=>g.id===id);
+    if(index>=0)list[index]=goal;else list.push(goal);
+    data[activeYear]=list;save();$('goalDialog').close();render();notify('Goal saved.');
+  });
+  $('goalList').addEventListener('click',e=>{
+    const edit=e.target.closest('[data-edit]'), del=e.target.closest('[data-delete]');
+    if(edit)openGoal(goals().find(g=>g.id===edit.dataset.edit));
+    if(del&&confirm('Delete this goal?')){data[activeYear]=goals().filter(g=>g.id!==del.dataset.delete);save();render();notify('Goal deleted.');}
+  });
+  $('goalList').addEventListener('input',e=>{
+    if(e.target.matches('[data-progress]')){const g=goals().find(x=>x.id===e.target.dataset.progress);if(g){g.progress=Number(e.target.value);save();render();}}
+  });
+  $('addBtn').onclick=()=>openGoal(); $('closeModal').onclick=$('cancelModal').onclick=()=>$('goalDialog').close();
+  $('yearSelect').onchange=e=>{activeYear=Number(e.target.value);render();};
+  $('categoryFilter').onchange=$('statusFilter').onchange=render;
+  $('exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify({app:'Yearmark',version:1,exportedAt:new Date().toISOString(),years:data},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`yearmark-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);
+  };
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{const parsed=JSON.parse(await file.text()), incoming=parsed.years||parsed;if(!incoming||typeof incoming!=='object')throw Error();
+      if(!confirm('Import will merge goals by year and replace matching goal IDs. Continue?'))return;
+      for(const [year,list] of Object.entries(incoming)){if(!Array.isArray(list))continue;const merged=new Map((data[year]||[]).map(g=>[g.id,g]));list.forEach(g=>merged.set(g.id||crypto.randomUUID(),g));data[year]=[...merged.values()];}
+      save();initYears();$('yearSelect').value=activeYear;render();notify('Backup imported.');
+    }catch{alert('Could not read this backup file.');}finally{e.target.value='';}
+  };
+  $('clearYearBtn').onclick=()=>{if(confirm(`Permanently delete all ${activeYear} goals from this device? Export a backup first if needed.`)){delete data[activeYear];save();render();notify('Year cleared.');}};
+  initYears();render();
+
+  if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installHint').innerHTML='<button class="btn small" id="installBtn">Install Yearmark</button> for quick access.';document.getElementById('installBtn').onclick=async()=>{deferredPrompt.prompt();deferredPrompt=null;};});
+})();
+</script>
+</body>
+</html>
